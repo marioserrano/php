@@ -2,13 +2,6 @@
 
 declare(strict_types=1);
 
-/**
- * Controlador de administración para LLM SEO.
- *
- * Uso sugerido en router admin de Sngine:
- * require 'plugins/llm_seo/controllers/admin_llm_seo.php';
- */
-
 require_once dirname(__DIR__) . '/llm_seo.php';
 
 if (!isset($db) || !$db instanceof PDO) {
@@ -21,8 +14,14 @@ $plugin->assertAdmin($user ?? null);
 $action = $_REQUEST['action'] ?? null;
 $message = null;
 $error = null;
+$installStatus = null;
 
 try {
+    if (!$plugin->isInstalled() || $action === 'install') {
+        $installStatus = $plugin->install();
+        $message = 'Plugin instalado/autoinstalado correctamente.';
+    }
+
     if ($action === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $plugin->saveSettings([
             'enabled' => isset($_POST['enabled']),

@@ -4,5 +4,7 @@
   "version": "1.0.0",
   "author": "Codex",
   "description": "Genera un índice SEO para LLMs con contenido de posts, comentarios, videos, imágenes, blogs y marketplace. Gestión exclusiva desde admin.",
-  "entry": "admin.php"
+  "entry": "admin.php",
+  "installer": "install.php",
+  "auto_install": true
 }

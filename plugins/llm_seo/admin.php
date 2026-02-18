@@ -12,4 +12,10 @@ declare(strict_types=1);
  * }
  */
 
+$action = $_REQUEST['action'] ?? null;
+if ($action === 'install' || (isset($_GET['step']) && $_GET['step'] !== '')) {
+    require_once __DIR__ . '/install.php';
+    return;
+}
+
 require_once __DIR__ . '/controllers/admin_llm_seo.php';

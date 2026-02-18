@@ -5,7 +5,7 @@ declare(strict_types=1);
 <div class="card">
     <div class="card-header">
         <h3>LLM SEO</h3>
-        <p>Gestiona la indexación semántica para LLMs. Solo administradores.</p>
+        <p>Wizard/autoinstalador + gestión SEO para LLMs (solo admin).</p>
     </div>
     <div class="card-body">
         <?php if (!empty($message)): ?>
@@ -15,6 +15,17 @@ declare(strict_types=1);
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger"><?= htmlspecialchars((string)$error, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
+
+        <?php if (!empty($installStatus)): ?>
+            <div class="alert alert-info">
+                Estado instalación: <?= !empty($installStatus['installed']) ? 'OK' : 'Pendiente' ?>
+                (storage: <?= htmlspecialchars((string)($installStatus['storage_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>)
+            </div>
+        <?php endif; ?>
+
+        <form method="post" action="?view=plugins&plugin=llm_seo&action=install" style="margin-bottom: 16px;">
+            <button type="submit" class="btn btn-warning">Ejecutar wizard/autoinstalador</button>
+        </form>
 
         <form method="post" action="?view=plugins&plugin=llm_seo&action=save">
             <label>

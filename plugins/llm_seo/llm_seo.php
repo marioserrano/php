@@ -4,14 +4,6 @@ declare(strict_types=1);
 
 /**
  * Sngine Plugin: LLM SEO
- *
- * Este plugin genera endpoints JSON para consumo de LLMs con contenido público
- * del sistema (posts, comentarios, videos, imágenes, blogs y marketplace).
- *
- * Integración sugerida:
- * 1) Incluir este archivo desde el cargador de plugins de Sngine.
- * 2) Registrar el controlador admin_llm_seo.php en el router de administración.
- * 3) Ejecutar sql/install.sql durante instalación.
  */
 class LLMSeoPlugin
 {
@@ -41,6 +33,54 @@ class LLMSeoPlugin
         }
     }
 
+    public function isInstalled(): bool
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM information_schema.tables
+             WHERE table_schema = DATABASE() AND table_name = :table_name'
+        );
+        $stmt->execute([':table_name' => 'llm_seo_settings']);
+
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
+    public function install(): array
+    {
+        $this->db->exec(
+            'CREATE TABLE IF NOT EXISTS `llm_seo_settings` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `setting_key` VARCHAR(128) NOT NULL,
+              `setting_value` LONGTEXT NULL,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uniq_setting_key` (`setting_key`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;'
+        );
+
+        $defaults = [
+            'enabled' => true,
+            'public_base_url' => '/',
+            'max_items_per_type' => 500,
+            'include_comments' => true,
+            'include_posts' => true,
+            'include_videos' => true,
+            'include_images' => true,
+            'include_blogs' => true,
+            'include_marketplace' => true,
+        ];
+
+        $this->saveSettings($defaults);
+
+        if (!is_dir($this->storagePath) && !mkdir($concurrentDirectory = $this->storagePath, 0775, true) && !is_dir($concurrentDirectory)) {
+            throw new RuntimeException('No se pudo crear el directorio de storage del plugin.');
+        }
+
+        return [
+            'installed' => $this->isInstalled(),
+            'storage_path' => $this->storagePath,
+        ];
+    }
+
     public function getSettings(): array
     {
         $defaults = [
@@ -55,6 +95,10 @@ class LLMSeoPlugin
             'include_marketplace' => true,
         ];
 
+        if (!$this->isInstalled()) {
+            return $defaults;
+        }
+
         $stmt = $this->db->query('SELECT setting_key, setting_value FROM llm_seo_settings');
         $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
 
@@ -68,6 +112,10 @@ class LLMSeoPlugin
 
     public function saveSettings(array $settings): void
     {
+        if (!$this->isInstalled()) {
+            $this->install();
+        }
+
         $allowedKeys = [
             'enabled',
             'public_base_url',
@@ -98,6 +146,10 @@ class LLMSeoPlugin
 
     public function generateCorpus(): array
     {
+        if (!$this->isInstalled()) {
+            $this->install();
+        }
+
         $settings = $this->getSettings();
         if (empty($settings['enabled'])) {
             return ['status' => 'disabled'];

@@ -12,26 +12,31 @@ Plugin para generar un corpus JSON orientado a indexación por LLMs con contenid
 ## Características
 
 - Administración **solo para admin** (`assertAdmin`).
+- **Wizard/autoinstalador** integrado en admin.
+- Autocreación de tabla `llm_seo_settings` y carpeta `storage`.
 - Configuración desde panel admin (activar/desactivar fuentes y límites).
 - Generación de archivos JSON por tipo en `plugins/llm_seo/storage/`.
 - `manifest.json` con resumen de lotes generados.
 
-## Instalación
+## Instalación (Wizard / Autoinstalador)
 
-1. Ejecuta `plugins/llm_seo/sql/install.sql` en la base de datos de Sngine.
-2. Registra `plugins/llm_seo/admin.php` en el router del panel admin (view sugerida: `llm-seo`).
-3. Asegura que el cargador de plugins incluya `plugins/llm_seo/llm_seo.php`.
-4. Da permisos de escritura a `plugins/llm_seo/storage/`.
+### Opción 1: Autoinstalación al entrar al plugin
 
-## Integración visual en panel admin
+1. Abre el panel del plugin en admin.
+2. Si no está instalado, el controlador ejecuta instalación automática.
+3. También puedes forzar instalación con acción `install`.
 
-Para que **sí aparezca la vista** en el panel:
+### Opción 2: Wizard explícito
 
-1. Añade una entrada de menú en la plantilla del admin apuntando a `admincp.php?view=llm-seo`.
-2. En el router admin, cuando `view=llm-seo`, incluye `plugins/llm_seo/admin.php`.
-3. El archivo `views/admin_llm_seo.php` renderiza la UI y `controllers/admin_llm_seo.php` maneja guardar/generar.
+1. Entra a `admincp.php?view=plugins&plugin=llm_seo&action=install&step=run`.
+2. El wizard valida requisitos y ejecuta instalación/reinstalación.
 
-Ejemplo de enlace de menú:
+## Integración en panel admin
+
+1. En el router admin, cuando `view=llm-seo` (o `view=plugins&plugin=llm_seo` según tu core), incluye `plugins/llm_seo/admin.php`.
+2. Añade una entrada de menú admin hacia `admincp.php?view=llm-seo`.
+
+Ejemplo:
 
 ```html
 <li><a href="admincp.php?view=llm-seo">LLM SEO</a></li>
@@ -51,5 +56,5 @@ Publicar estáticamente (vía Nginx/Apache) los archivos JSON de `storage` bajo 
 
 ## Seguridad
 
-- No expone acciones de guardado/generación fuera de panel admin.
-- Sanitiza salida HTML en la vista de administración.
+- Solo admin puede ejecutar wizard, guardar configuración y generar corpus.
+- Sanitiza salida HTML en la vista de administración y wizard.
