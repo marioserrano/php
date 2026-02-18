@@ -19,9 +19,23 @@ Plugin para generar un corpus JSON orientado a indexación por LLMs con contenid
 ## Instalación
 
 1. Ejecuta `plugins/llm_seo/sql/install.sql` en la base de datos de Sngine.
-2. Registra `plugins/llm_seo/controllers/admin_llm_seo.php` en el router del panel admin.
+2. Registra `plugins/llm_seo/admin.php` en el router del panel admin (view sugerida: `llm-seo`).
 3. Asegura que el cargador de plugins incluya `plugins/llm_seo/llm_seo.php`.
 4. Da permisos de escritura a `plugins/llm_seo/storage/`.
+
+## Integración visual en panel admin
+
+Para que **sí aparezca la vista** en el panel:
+
+1. Añade una entrada de menú en la plantilla del admin apuntando a `admincp.php?view=llm-seo`.
+2. En el router admin, cuando `view=llm-seo`, incluye `plugins/llm_seo/admin.php`.
+3. El archivo `views/admin_llm_seo.php` renderiza la UI y `controllers/admin_llm_seo.php` maneja guardar/generar.
+
+Ejemplo de enlace de menú:
+
+```html
+<li><a href="admincp.php?view=llm-seo">LLM SEO</a></li>
+```
 
 ## Endpoints/artefactos sugeridos
 
